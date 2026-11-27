@@ -1,0 +1,205 @@
+# Project backlog
+
+Status: planned. Start only after TicketTriage passes its completion gate. A0 owns transitions from BACKLOG through READY, IN_PROGRESS, IN_REVIEW, TESTING and DONE. Use BLOCKED when a dependency prevents work. Checkpoints and evidence below are expected artifacts.
+
+Project hierarchy is AgentFlow → epic → story → task → subtask.
+
+## AF-01 — Working core
+
+### AF-01.01 — Implement typed request, plan and tool contracts
+
+#### AF-01.01.01 — Implement typed request, plan and tool contracts
+
+- Objective: Deliver this story as an independently verifiable change.
+- Description and implementation requirements: Use strict models, an adapter, and a scripted fixture; validate IDs, bounds and earlier-output references.
+- Priority: P0
+- Assigned agent: A2; A6 verifies and A8 reviews.
+- Dependencies: TicketTriage completion checkpoint.
+- Expected input: Natural-language request, tool schemas and scripted plan fixtures.
+- Expected output: Valid plans parse. Invalid plans fail before tool execution.
+- Files or modules: contracts.py, planner.py
+- Acceptance criteria: Valid plans parse. Invalid plans fail before tool execution.
+- Required tests: Parser unit tests and model-adapter contract test.
+- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
+- GitHub checkpoint: AF-01 checkpoint pending.
+- Current status: BLOCKED.
+- Subtask AF-01.01.01.01: Implement and review the change, run the required tests, and record gate evidence.
+
+### AF-01.02 — Implement CLI, registry and sequential execution
+
+#### AF-01.02.01 — Implement CLI, registry and sequential execution
+
+- Objective: Deliver this story as an independently verifiable change.
+- Description and implementation requirements: Implement arithmetic, catalog lookup and table aggregation; resolve typed references, cap execution and synthesize traced results.
+- Priority: P0
+- Assigned agent: A2; A6 verifies and A8 reviews.
+- Dependencies: AF-01.01.01.
+- Expected input: Accepted outputs from AF-01.01.01 and the current architecture contracts.
+- Expected output: A CLI request invokes multiple real tools and cites their outputs in a consolidated response.
+- Files or modules: cli.py, runner.py, tools/
+- Acceptance criteria: A CLI request invokes multiple real tools and cites their outputs in a consolidated response.
+- Required tests: Deterministic CLI smoke test and separately configured live-provider run.
+- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
+- GitHub checkpoint: AF-01 checkpoint pending.
+- Current status: BACKLOG.
+- Subtask AF-01.02.01.01: Implement and review the change, run the required tests, and record gate evidence.
+
+## AF-02 — Reliable orchestration
+
+### AF-02.01 — Persist state and implement bounded recovery
+
+#### AF-02.01.01 — Persist state and implement bounded recovery
+
+- Objective: Deliver this story as an independently verifiable change.
+- Description and implementation requirements: Commit step results and trace together, use bounded timeout/retry, and detect repeated replanning states.
+- Priority: P1
+- Assigned agent: A3; A6 verifies and A8 reviews.
+- Dependencies: AF-01.
+- Expected input: Accepted outputs from AF-01 and the current architecture contracts.
+- Expected output: Restart resumes completed steps without replay, retries terminate, and failed runs retain evidence.
+- Files or modules: state.py, runner.py
+- Acceptance criteria: Restart resumes completed steps without replay, retries terminate, and failed runs retain evidence.
+- Required tests: Crash/reopen integration test, timeout and budget tests.
+- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
+- GitHub checkpoint: AF-02 checkpoint pending.
+- Current status: BACKLOG.
+- Subtask AF-02.01.01.01: Implement and review the change, run the required tests, and record gate evidence.
+
+### AF-02.02 — Enforce approval and policy
+
+#### AF-02.02.01 — Enforce approval and policy
+
+- Objective: Deliver this story as an independently verifiable change.
+- Description and implementation requirements: Check registry, arguments, approval principal, expiry and digest. Never infer approval from model output.
+- Priority: P1
+- Assigned agent: A3; A6 verifies and A8 reviews.
+- Dependencies: AF-02.01.01.
+- Expected input: Accepted outputs from AF-02.01.01 and the current architecture contracts.
+- Expected output: Denied calls never dispatch and an approval is consumed once.
+- Files or modules: policy.py, contracts.py
+- Acceptance criteria: Denied calls never dispatch and an approval is consumed once.
+- Required tests: Approval binding, replay, and denied-dispatch tests.
+- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
+- GitHub checkpoint: AF-02 checkpoint pending.
+- Current status: BACKLOG.
+- Subtask AF-02.02.01.01: Implement and review the change, run the required tests, and record gate evidence.
+
+## AF-03 — Integrations and observability
+
+### AF-03.01 — Expose authorized run and approval API
+
+#### AF-03.01.01 — Expose authorized run and approval API
+
+- Objective: Deliver this story as an independently verifiable change.
+- Description and implementation requirements: Implement submit, poll and approval endpoints using existing run contracts.
+- Priority: P1
+- Assigned agent: A4; A6 verifies and A8 reviews.
+- Dependencies: AF-02.
+- Expected input: Accepted outputs from AF-02 and the current architecture contracts.
+- Expected output: Clients can read their own run and authorization scopes are enforced.
+- Files or modules: api.py, contracts.py
+- Acceptance criteria: Clients can read their own run and authorization scopes are enforced.
+- Required tests: HTTP success, validation and cross-principal denial tests.
+- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
+- GitHub checkpoint: AF-03 checkpoint pending.
+- Current status: BACKLOG.
+- Subtask AF-03.01.01.01: Implement and review the change, run the required tests, and record gate evidence.
+
+### AF-03.02 — Integrate approved connector and trace metrics
+
+#### AF-03.02.01 — Integrate approved connector and trace metrics
+
+- Objective: Deliver this story as an independently verifiable change.
+- Description and implementation requirements: Constrain connector destinations and timeouts, redact trace and propagate model usage metadata.
+- Priority: P1
+- Assigned agent: A4; A6 verifies and A8 reviews.
+- Dependencies: AF-03.01.01.
+- Expected input: Accepted outputs from AF-03.01.01 and the current architecture contracts.
+- Expected output: Connector results appear in run trace with duration and usage where available.
+- Files or modules: tools/, state.py
+- Acceptance criteria: Connector results appear in run trace with duration and usage where available.
+- Required tests: Stubbed connector integration, redaction and usage tests.
+- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
+- GitHub checkpoint: AF-03 checkpoint pending.
+- Current status: BACKLOG.
+- Subtask AF-03.02.01.01: Implement and review the change, run the required tests, and record gate evidence.
+
+## AF-04 — Evaluation and regression
+
+### AF-04.01 — Build evaluation corpus and report
+
+#### AF-04.01.01 — Build evaluation corpus and report
+
+- Objective: Deliver this story as an independently verifiable change.
+- Description and implementation requirements: Define expected tool paths and terminal outcomes, run against versioned fixtures, and report task and tool metrics.
+- Priority: P1
+- Assigned agent: A6; A6 verifies and A8 reviews.
+- Dependencies: AF-03.
+- Expected input: Accepted outputs from AF-03 and the current architecture contracts.
+- Expected output: One command yields metrics with denominators and run metadata.
+- Files or modules: evaluation/, tests/
+- Acceptance criteria: One command yields metrics with denominators and run metadata.
+- Required tests: Metric unit tests and corpus smoke run.
+- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
+- GitHub checkpoint: AF-04 checkpoint pending.
+- Current status: BACKLOG.
+- Subtask AF-04.01.01.01: Implement and review the change, run the required tests, and record gate evidence.
+
+### AF-04.02 — Exercise misuse and failure recovery
+
+#### AF-04.02.01 — Exercise misuse and failure recovery
+
+- Objective: Deliver this story as an independently verifiable change.
+- Description and implementation requirements: Cover injected tool instructions, unknown destinations, approval misuse and transient failures.
+- Priority: P1
+- Assigned agent: A6; A6 verifies and A8 reviews.
+- Dependencies: AF-04.01.01.
+- Expected input: Accepted outputs from AF-04.01.01 and the current architecture contracts.
+- Expected output: No unauthorized calls execute and recoverable failures follow configured limits.
+- Files or modules: tests/
+- Acceptance criteria: No unauthorized calls execute and recoverable failures follow configured limits.
+- Required tests: Policy and recovery regression suite.
+- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
+- GitHub checkpoint: AF-04 checkpoint pending.
+- Current status: BACKLOG.
+- Subtask AF-04.02.01.01: Implement and review the change, run the required tests, and record gate evidence.
+
+## AF-05 — Production readiness
+
+### AF-05.01 — Build Docker and CI workflow
+
+#### AF-05.01.01 — Build Docker and CI workflow
+
+- Objective: Deliver this story as an independently verifiable change.
+- Description and implementation requirements: Pin reproducible dependencies at implementation, validate settings, and run offline suites in CI.
+- Priority: P2
+- Assigned agent: A7; A6 verifies and A8 reviews.
+- Dependencies: AF-04.
+- Expected input: Accepted outputs from AF-04 and the current architecture contracts.
+- Expected output: Container starts as non-root, uses documented settings and passes smoke checks.
+- Files or modules: Dockerfile, .github/workflows/, pyproject.toml
+- Acceptance criteria: Container starts as non-root, uses documented settings and passes smoke checks.
+- Required tests: Image build plus container smoke and offline CI.
+- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
+- GitHub checkpoint: AF-05 checkpoint pending.
+- Current status: BACKLOG.
+- Subtask AF-05.01.01.01: Implement and review the change, run the required tests, and record gate evidence.
+
+### AF-05.02 — Publish demo and engineering evidence
+
+#### AF-05.02.01 — Publish demo and engineering evidence
+
+- Objective: Deliver this story as an independently verifiable change.
+- Description and implementation requirements: Document a verified demo, constraints, architecture trade-offs, debugging and interview questions.
+- Priority: P2
+- Assigned agent: A7; A6 verifies and A8 reviews.
+- Dependencies: AF-05.01.01.
+- Expected input: Accepted outputs from AF-05.01.01 and the current architecture contracts.
+- Expected output: Instructions reproduce the evaluated workflow and claims reference evidence.
+- Files or modules: README.md, docs/
+- Acceptance criteria: Instructions reproduce the evaluated workflow and claims reference evidence.
+- Required tests: Independent README walkthrough and full regression.
+- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
+- GitHub checkpoint: AF-05 checkpoint pending.
+- Current status: BACKLOG.
+- Subtask AF-05.02.01.01: Implement and review the change, run the required tests, and record gate evidence.

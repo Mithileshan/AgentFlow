@@ -63,3 +63,7 @@ Python, LangChain, LLM APIs, Docker, and GitHub Actions for CI/CD.
 2. Build the planner, tool selection, and sequential execution flow.
 3. Add run state, logging, and bounded retries, then evaluate failure handling.
 4. Package with Docker and set up automated testing and deployment.
+
+## Phase 1 planning
+
+Architecture and implementation planning are documented in the [architecture](docs/ARCHITECTURE.md), [backlog](docs/PROJECT_BACKLOG.md), and [progress tracker](docs/PROGRESS_TRACKER.md). Runtime implementation begins after TicketTriage passes its completion gate.
