@@ -6,6 +6,8 @@ from operator import add, mul, sub, truediv
 from statistics import mean
 from typing import Callable
 
+from .holiday import COUNTRIES, YEARS, public_holidays
+
 NUMBER_LIMIT = 1_000_000_000_000
 LIST_LIMIT = 30
 ARITHMETIC = {"add": add, "subtract": sub, "multiply": mul, "divide": truediv}
@@ -27,6 +29,8 @@ class Field:
     def accepts(self, value: object) -> bool:
         if self.kind == "number":
             return is_number(value)
+        if self.kind == "text":
+            return type(value) is str and len(value) <= 128
         if self.kind == "numbers":
             return type(value) is list and 1 <= len(value) <= LIST_LIMIT and all(
                 is_number(item) for item in value
@@ -36,6 +40,7 @@ class Field:
     def describe(self) -> str:
         return {
             "choice": " | ".join(self.options),
+            "text": "short text",
             "number": "finite number",
             "numbers": f"list of 1-{LIST_LIMIT} finite numbers",
         }[self.kind]
@@ -47,6 +52,7 @@ class Tool:
     inputs: dict[str, Field]
     outputs: dict[str, Field]
     handler: Callable[..., dict]
+    requires_approval: bool = False
 
     def invoke(self, args: dict) -> dict:
         if args.keys() != self.inputs.keys() or any(
@@ -94,3 +100,15 @@ TOOLS = {
         aggregate,
     ),
 }
+
+HOLIDAY_TOOL = Tool(
+    "Return entry count and earliest date from a public holiday listing for a supported country and year.",
+    {"country": Field("choice", COUNTRIES), "year": Field("choice", YEARS)},
+    {"entry_count": NUMBER, "first_date": Field("text")},
+    public_holidays,
+    requires_approval=True,
+)
+
+
+def tool_registry(include_external: bool = False) -> dict[str, Tool]:
+    return {**TOOLS, "public_holidays": HOLIDAY_TOOL} if include_external else TOOLS

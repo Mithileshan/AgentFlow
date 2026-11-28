@@ -5,11 +5,12 @@ import json
 import os
 import re
 from typing import Protocol
-from urllib.error import URLError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, build_opener
 
 from .contracts import MAX_STEPS
-from .tools import TOOLS
+from .tools import tool_registry
+from .transport import NoRedirect
 
 DEMO_REQUEST = "Look up notebook and marker prices, then total the cost of three notebooks and two markers."
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -35,6 +36,10 @@ class PlannerUnavailable(RuntimeError):
     """The planner could not produce a proposal."""
 
 
+class TransientPlannerError(PlannerUnavailable):
+    """The provider may succeed on a bounded retry."""
+
+
 class Planner(Protocol):
     def propose(self, request: str, max_steps: int) -> str: ...
 
@@ -46,19 +51,14 @@ class DemoPlanner:
         return json.dumps({"steps": DEMO_STEPS})
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
-def planning_instructions(max_steps: int = MAX_STEPS) -> str:
+def planning_instructions(max_steps: int = MAX_STEPS, include_external: bool = False) -> str:
     catalog = {
         name: {
             "description": tool.description,
             "arguments": {key: field.describe() for key, field in tool.inputs.items()},
             "outputs": {key: field.describe() for key, field in tool.outputs.items()},
         }
-        for name, tool in TOOLS.items()
+        for name, tool in tool_registry(include_external).items()
     }
     return (
         f"Return a JSON object with only a steps array containing 1 through {max_steps} steps. "
@@ -74,19 +74,26 @@ def planning_instructions(max_steps: int = MAX_STEPS) -> str:
 
 
 class GeminiPlanner:
-    def __init__(self, key: str, model: str = DEFAULT_MODEL):
+    def __init__(self, key: str, model: str = DEFAULT_MODEL, *, include_external: bool = False):
         if not key or not re.fullmatch(r"gemini-[a-zA-Z0-9.-]{1,80}", model):
             raise PlannerUnavailable("Set GEMINI_API_KEY and a valid AGENTFLOW_GEMINI_MODEL.")
         self._key = key
+        self._include_external = include_external
+        self.usage: dict[str, int] = {}
         self._url = f"{GEMINI_BASE}/{model}:generateContent"
 
     @classmethod
-    def from_environment(cls) -> "GeminiPlanner":
-        return cls(os.getenv("GEMINI_API_KEY", "").strip(), os.getenv("AGENTFLOW_GEMINI_MODEL", DEFAULT_MODEL))
+    def from_environment(cls, *, include_external: bool = False) -> "GeminiPlanner":
+        return cls(
+            os.getenv("GEMINI_API_KEY", "").strip(),
+            os.getenv("AGENTFLOW_GEMINI_MODEL", DEFAULT_MODEL),
+            include_external=include_external,
+        )
 
     def propose(self, request: str, max_steps: int) -> str:
+        self.usage = {}
         payload = {
-            "systemInstruction": {"parts": [{"text": planning_instructions(max_steps)}]},
+            "systemInstruction": {"parts": [{"text": planning_instructions(max_steps, self._include_external)}]},
             "contents": [{"role": "user", "parts": [{"text": request}]}],
             "generationConfig": {
                 "responseMimeType": "application/json", "temperature": 0, "maxOutputTokens": 1600,
@@ -101,11 +108,22 @@ class GeminiPlanner:
                 body = response.read(65_537)
             if len(body) > 65_536:
                 raise ValueError("Oversized response.")
-            candidate = json.loads(body)["candidates"][0]
+            parsed = json.loads(body)
+            for name in ("promptTokenCount", "candidatesTokenCount", "totalTokenCount"):
+                count = parsed.get("usageMetadata", {}).get(name)
+                if type(count) is int and 0 <= count <= 10_000_000:
+                    self.usage[name] = count
+            candidate = parsed["candidates"][0]
             if candidate.get("finishReason") != "STOP":
                 raise ValueError("Unfinished response.")
             parts = candidate["content"]["parts"]
             return "".join(part["text"] for part in parts if not part.get("thought"))
-        except (OSError, URLError, http.client.HTTPException, AttributeError, IndexError,
+        except HTTPError as error:
+            if error.code == 429 or error.code >= 500:
+                raise TransientPlannerError("Gemini is temporarily unavailable.") from None
+            raise PlannerUnavailable("Gemini rejected the planning request.") from None
+        except (TimeoutError, URLError, http.client.HTTPException):
+            raise TransientPlannerError("Gemini is temporarily unavailable.") from None
+        except (OSError, AttributeError, IndexError,
                 KeyError, TypeError, ValueError, RecursionError):
             raise PlannerUnavailable("Gemini planning failed or returned incomplete data.") from None

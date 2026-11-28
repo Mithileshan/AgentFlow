@@ -88,8 +88,37 @@ For open-ended task wording within the registered tool set, provide `GEMINI_API_
 .venv/Scripts/python.exe -m agentflow run "Look up the price of folders and markers. Calculate the subtotal for 2 folders and for 3 markers, then sum both subtotals." --provider gemini --json
 ```
 
-The run validates the complete proposal before invoking tools. Local tools operate on bounded values and a built-in catalog. The execution trace and final summary come from tool outputs. Persistent state and recovery are planned for AF-02.
+The run validates the complete proposal before invoking tools. Local tools operate on bounded values and a built-in catalog. The execution trace and final summary come from tool outputs. The CLI runs in memory. Use the HTTP service below for durable state and recovery.
 
 ## Core verification
 
 The offline example completed five steps across three allowlisted tools with a total of 16 dollars. The live Gemini 3.1 Flash-Lite smoke planned and executed a distinct five-step catalog workflow using all three tool types. Two folders and three markers totaled 12 dollars, with each intermediate result in the trace. The configured project used its Free tier. Eleven offline regression tests passed.
+
+## AF-02 and AF-03 service
+
+The local service persists run state in SQLite. It verifies the complete plan before dispatch, retries transient provider and connector failures at most once, and requests at most one replacement for an invalid plan. The run checks a 45-second cumulative active work budget between attempts, excluding queue time and approval waits. Gemini and holiday requests use socket timeouts of 20 and 4 seconds. Structured events record attempts and outcomes. Run results include active and wall-clock durations and model token usage when supplied.
+
+Configure a demo bearer token in both terminal processes through your local secret manager, as a JSON object in AGENTFLOW_API_TOKENS with the key demo. In the first terminal, start the service in the foreground.
+
+```powershell
+$env:PYTHONPATH = 'src'
+.venv/Scripts/python.exe -m agentflow serve
+```
+
+In the second terminal, submit the offline catalog request and poll the returned run until it completes. Stop the service with Ctrl+C in the first terminal.
+
+```powershell
+$token = ($env:AGENTFLOW_API_TOKENS | ConvertFrom-Json).demo
+$headers = @{Authorization = "Bearer $token"}
+$payload = @{
+    request = 'Look up notebook and marker prices, then total the cost of three notebooks and two markers.'
+} | ConvertTo-Json
+$run = Invoke-RestMethod 'http://127.0.0.1:8080/v1/runs' -Method Post -Headers $headers -ContentType 'application/json' -Body $payload
+Invoke-RestMethod "http://127.0.0.1:8080/v1/runs/$($run.run_id)" -Headers $headers
+```
+
+After a worker stops, allow its 90-second lease to expire and POST to the run's `/resume` route. A run with a committed plan continues from the next unfinished step. The service retains previous step results and attempts. If planning was interrupted before the plan was committed, submit a new run. The journal stores validated plans and tool results. Request text and credentials are excluded from the journal.
+
+The optional Nager.Date connector reads the entry count and earliest date for supported country and year values. Enable it deliberately with `serve --provider gemini --allow-holidays`. When a run reaches the connector, the run owner reviews the arguments and POSTs `step_id`, `digest`, and `decision` to `/v1/runs/{run_id}/approvals`. The approval expires after five minutes and is consumed once for that logical read. Approved transient reads may retry within the same step. Tests exercise the connector over the real local API with a mocked Nager.Date response.
+
+The live connector smoke requested the 2026 Austria listing after owner approval. Nager.Date returned 20 entries with first date 2026-01-01. Before approval, the run was paused and its execution trace was empty.

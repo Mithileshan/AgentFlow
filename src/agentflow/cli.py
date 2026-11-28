@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from dataclasses import asdict
 import json
+from pathlib import Path
 import sys
 
 from .contracts import MAX_STEPS
@@ -20,7 +21,15 @@ def main(argv: list[str] | None = None) -> int:
     execute.add_argument("--provider", choices=["demo", "gemini"], default="demo")
     execute.add_argument("--max-steps", type=int, choices=range(1, MAX_STEPS + 1), default=MAX_STEPS)
     execute.add_argument("--json", action="store_true")
+    serve = commands.add_parser("serve", help="Start the authenticated durable HTTP service.")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8080)
+    serve.add_argument("--db", type=Path, default=Path(".runtime/agentflow.db"))
+    serve.add_argument("--provider", choices=["demo", "gemini"], default="demo")
+    serve.add_argument("--allow-holidays", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "serve":
+        return serve_api(args)
 
     try:
         if args.command == "demo":
@@ -45,3 +54,30 @@ def main(argv: list[str] | None = None) -> int:
         if result.error:
             print(result.error, file=sys.stderr)
     return 0 if result.status == "succeeded" else 1
+
+
+def serve_api(args) -> int:
+    from .api import AgentFlowServer, tokens_from_environment
+    from .engine import RunEngine
+    from .state import Journal
+
+    def planner_factory():
+        return (
+            GeminiPlanner.from_environment(include_external=args.allow_holidays)
+            if args.provider == "gemini" else DemoPlanner()
+        )
+
+    try:
+        tokens = tokens_from_environment()
+        planner_factory()
+        engine = RunEngine(Journal(args.db), include_external=args.allow_holidays)
+        with AgentFlowServer((args.host, args.port), engine, planner_factory, tokens) as server:
+            host, port = server.server_address[:2]
+            print(f"AgentFlow listening on {host}:{port}", flush=True)
+            server.serve_forever()
+    except KeyboardInterrupt:
+        return 0
+    except (OSError, PlannerUnavailable, ValueError) as error:
+        print(str(error), file=sys.stderr)
+        return 2
+    return 0

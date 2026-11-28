@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import json
 import re
 
-from .tools import Field, LIST_LIMIT, NUMBER, TOOLS
+from .tools import Field, LIST_LIMIT, NUMBER, TOOLS, Tool
 
 MAX_STEPS = 10
 MAX_REQUEST_LENGTH = 2000
@@ -60,9 +60,14 @@ def parse_argument(value: object, field: Field, known: dict[str, dict[str, Field
     return value
 
 
-def parse_plan(raw: str, max_steps: int = MAX_STEPS) -> tuple[Step, ...]:
+def validate_step_limit(max_steps: int) -> None:
     if type(max_steps) is not int or not 1 <= max_steps <= MAX_STEPS:
         raise ValueError(f"Maximum steps must be in 1–{MAX_STEPS}.")
+
+
+def parse_plan(raw: str, max_steps: int = MAX_STEPS, registry: dict[str, Tool] | None = None) -> tuple[Step, ...]:
+    validate_step_limit(max_steps)
+    registry = TOOLS if registry is None else registry
     if not isinstance(raw, str) or len(raw) > PLAN_LIMIT:
         raise PlanError("Plan payload is not text or exceeds the size limit.")
     try:
@@ -81,9 +86,9 @@ def parse_plan(raw: str, max_steps: int = MAX_STEPS) -> tuple[Step, ...]:
         step_id, name, args = step["id"], step["tool"], step["arguments"]
         if type(step_id) is not str or not IDENTIFIER.fullmatch(step_id) or step_id in known:
             raise PlanError("Step IDs must be valid and unique.")
-        if type(name) is not str or name not in TOOLS:
+        if type(name) is not str or name not in registry:
             raise PlanError("Tool is not registered.")
-        tool = TOOLS[name]
+        tool = registry[name]
         if type(args) is not dict or args.keys() != tool.inputs.keys():
             raise PlanError("Tool argument names do not match the schema.")
         parsed = {key: parse_argument(args[key], field, known) for key, field in tool.inputs.items()}

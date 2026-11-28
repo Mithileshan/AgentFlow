@@ -47,8 +47,12 @@ def summarize(trace: list[TraceEntry]) -> str:
             text = f"{args['item']} costs ${output['unit_price']} per unit"
         elif step.tool == "calculate":
             text = f"{args['operation']}({args['left']}, {args['right']}) = {output['value']}"
-        else:
+        elif step.tool == "aggregate":
             text = f"{args['operation']}({', '.join(map(str, args['values']))}) = {output['value']}"
+        else:
+            text = f"{args['country']} {args['year']} has {output['entry_count']} listed public holidays"
+            if output["first_date"]:
+                text += f", first on {output['first_date']}"
         statements.append(f"{text} [{step.step_id}]")
     return ". ".join(statements) + "." if statements else "No steps completed."
 
