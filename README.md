@@ -67,3 +67,29 @@ Python, LangChain, LLM APIs, Docker, and GitHub Actions for CI/CD.
 ## Phase 1 planning
 
 Architecture and implementation planning are documented in the [architecture](docs/ARCHITECTURE.md), [backlog](docs/PROJECT_BACKLOG.md), and [progress tracker](docs/PROGRESS_TRACKER.md). Runtime implementation begins after TicketTriage passes its completion gate.
+
+
+## AF-01 CLI
+
+Python 3.10 or later. The core uses the Python standard library and works in an isolated virtual environment without installing runtime dependencies.
+
+```powershell
+py -3.10 -m venv .venv
+$env:PYTHONPATH = 'src'
+.venv/Scripts/python.exe -m agentflow demo
+.venv/Scripts/python.exe -m unittest discover -s tests -v
+```
+
+The offline demo calculates the cost of three notebooks and two markers from a fictional local catalog. It executes catalog lookup, arithmetic, and aggregation, then gives the total and references the steps in its trace. Add `--json` for machine-readable output.
+
+For open-ended task wording within the registered tool set, provide `GEMINI_API_KEY` in the current process environment and opt in to `--provider gemini`. The adapter sends the task and tool schema to the fixed Google Gemini endpoint. Use synthetic inputs for demos. `AGENTFLOW_GEMINI_MODEL` can override the default model alias. The caller manages their Google quota.
+
+```powershell
+.venv/Scripts/python.exe -m agentflow run "Look up the price of folders and markers. Calculate the subtotal for 2 folders and for 3 markers, then sum both subtotals." --provider gemini --json
+```
+
+The run validates the complete proposal before invoking tools. Local tools operate on bounded values and a built-in catalog. The execution trace and final summary come from tool outputs. Persistent state and recovery are planned for AF-02.
+
+## Core verification
+
+The offline example completed five steps across three allowlisted tools with a total of 16 dollars. The live Gemini 3.1 Flash-Lite smoke planned and executed a distinct five-step catalog workflow using all three tool types. Two folders and three markers totaled 12 dollars, with each intermediate result in the trace. The configured project used its Free tier. Eleven offline regression tests passed.

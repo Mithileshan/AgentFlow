@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentflow"
+version = "0.1.0"
+description = "Structured task planning over a bounded local tool registry"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+agentflow = "agentflow.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
