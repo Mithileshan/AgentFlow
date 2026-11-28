@@ -1,0 +1,46 @@
+name: AgentFlow CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Build pinned image
+        run: docker build --network none --tag agentflow:local .
+      - name: Run regression, benchmark, and CLI smoke offline
+        shell: bash
+        run: |
+          docker run --rm --network none --read-only \
+            --tmpfs /app/.runtime:rw,nosuid,nodev,mode=1777 \
+            --mount "type=bind,src=$PWD/tests,dst=/app/tests,readonly" \
+            --mount "type=bind,src=$PWD/evaluation,dst=/app/evaluation,readonly" \
+            --entrypoint sh agentflow:local -ec '
+              python -m unittest discover -s tests -v
+              python -m evaluation.benchmark --output .runtime/evaluation.json
+              python -m agentflow demo --json > .runtime/demo.json
+              python -c "import json; d=json.load(open(\".runtime/demo.json\")); assert d[\"status\"] == \"succeeded\" and len(d[\"trace\"]) == 5 and d[\"trace\"][-1][\"output\"] == {\"value\": 16}"
+            '
+      - name: Smoke test authenticated Compose service and persisted run
+        shell: bash
+        run: |
+          export AGENTFLOW_PORT=18080
+          export COMPOSE_PROJECT_NAME="agentflow-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          export AGENTFLOW_API_TOKENS="$(python3 -c 'import json, secrets; print(json.dumps({"smoke": secrets.token_urlsafe(32)}))')"
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --wait --no-build
+          test "$(docker compose exec -T agentflow id -u)" = 10001
+          run_id="$(python3 scripts/container_smoke.py)"
+          docker compose up --wait --no-build --force-recreate
+          python3 scripts/container_smoke.py --run-id "$run_id"

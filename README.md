@@ -126,3 +126,7 @@ The live connector smoke requested the 2026 Austria listing after owner approval
 ## AF-04 evaluation
 
 The [evaluation report](evaluation/README.md) records the fixed 21-case scripted suite, metric definitions, and separately verified live smoke results. The scripted benchmark passed all 21 cases and the full test suite passed 28 tests. The scripted tool-selection and recovery rates measure the runtime against labeled inputs.
+
+## Deployment
+
+See the [deployment guide](docs/DEPLOYMENT.md) for a pinned Docker image, authenticated API smoke, and SQLite persistence across server recreation. The default Compose service uses the offline demo planner.

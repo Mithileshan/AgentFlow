@@ -2,15 +2,15 @@
 
 | Field | Status |
 |---|---|
-| Current stage | AF-04 evaluation and regression |
-| Active task | AF-04.02.01 evidence review and checkpoint |
+| Current stage | AF-05 production readiness |
+| Active task | AF-05.01.01 hosted deployment verification |
 | Assigned role | A6 evaluation, A8 review, A0 checkpoint |
 | Completed implementation | AF-01 CLI, AF-02 durable orchestration, AF-03 authenticated API and approved connector |
 | AF-04 evidence | 21/21 scripted cases and 28/28 regression tests passed. Separate live CLI, API and connector smoke results are documented. |
-| Remaining work | AF-04 checkpoint review and AF-05 production readiness |
-| Outstanding blockers | AF-05 remains gated on the AF-04 checkpoint |
+| Remaining work | Hosted container build and runtime verification |
+| Outstanding blockers | Local Docker is unavailable. The hosted workflow verifies the image. |
 | Latest verified GitHub checkpoint | [171578f](https://github.com/Mithileshan/AgentFlow/commit/171578f) |
-| Next task | AF-05.01.01 Build Docker and CI workflow after AF-04 acceptance |
+| Next task | Verify the hosted build, API smoke, and persisted run |
 
 ## Verified milestones
 
@@ -19,7 +19,7 @@
 | AF-01 | Five-step offline workflow totaled 16 dollars. Separate Gemini CLI smoke totaled 12 dollars using the three registered local tools. | [02fa5f5](https://github.com/Mithileshan/AgentFlow/commit/02fa5f5) |
 | AF-02 | Reloaded SQLite after simulated interruption, resumed remaining steps without repeating committed steps, and exercised retry budgets, malformed replans, expiry and approval replay. | [171578f](https://github.com/Mithileshan/AgentFlow/commit/171578f) |
 | AF-03 | Authenticated loopback tests and separate live authenticated Gemini API smoke. A separate approved Austria 2026 Nager.Date read returned 20 entries. | [171578f](https://github.com/Mithileshan/AgentFlow/commit/171578f) |
-| AF-04 | [Evaluation and reproducible commands](../evaluation/README.md). | Reviewed checkpoint pending |
+| AF-04 | [Evaluation and reproducible commands](../evaluation/README.md). | [5436d3e](https://github.com/Mithileshan/AgentFlow/commit/5436d3e) |
 
 ## Engineering notes
 
