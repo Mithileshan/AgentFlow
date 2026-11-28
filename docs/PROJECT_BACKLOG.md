@@ -203,3 +203,57 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - GitHub checkpoint: Deployment checkpoint c63d19b; hosted run 46117063127 passed.
 - Current status: DONE.
 - Subtask AF-05.02.01.01: Implement and review the change, run the required tests, and record gate evidence.
+
+## Development roles
+
+Status: planned implementation assignments. The architect role drafted this package.
+
+| Role | Ownership |
+|---|---|
+| A0 Project Manager | Dependencies, status transitions, checkpoints and evidence |
+| A1 System Architect | Module boundaries, contracts, decisions and policy design |
+| A2 Core Engineer | AF-01 CLI, orchestrator and initial tools |
+| A3 Advanced AI/ML Engineer | AF-02 bounded replanning and AF-04 model evaluations |
+| A4 Backend Engineer | AF-03 HTTP and external integrations |
+| A5 Frontend Engineer | No graphical UI is in scope; review CLI and API usability |
+| A6 QA Engineer | Smoke, integration, regression and evaluation tests |
+| A7 DevOps Engineer | AF-05 environment, image and CI |
+| A8 Reviewer | Independent code review, evidence and interview notes |
+
+A0 assigns one writer per affected module at a time and requests focused reviews at integration points. Escalate contract changes to A1 before dependent code changes. Preserve the DocuMind and TicketTriage completion gates before opening AF-01.
+
+## Milestone roadmap
+
+Status: planned. Percentages are cumulative estimates of scope.
+
+| Epic | Estimated scope | Dependency | Demonstration |
+|---|---|---|---|
+| AF-01 Core | 60% | TicketTriage completion gate | CLI performs a real multi-tool task and records a trace |
+| AF-02 Reliability | 75% | AF-01 | Bounded recovery across transient failure and restart |
+| AF-03 Integration | 85% | AF-02 | API run shows authorized connector calls and redacted trace |
+| AF-04 Evaluation | 95% | AF-03 | Reproducible evaluation with errors and boundary probes |
+| AF-05 Delivery | 100% | AF-04 | Container demo and passing CI |
+
+```text
+AgentFlow/
+  AGENTS.md
+  README.md
+  docs/
+  src/agentflow/
+    cli.py
+    contracts.py
+    planner.py
+    runner.py
+    policy.py
+    state.py
+    tools/
+    api.py
+  tests/
+  evaluation/
+  pyproject.toml
+  .env.example
+  Dockerfile
+  .github/workflows/
+```
+
+A local per-project virtual environment, credentials and runtime state stay outside tracked files.

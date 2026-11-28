@@ -64,7 +64,7 @@ Python, LangChain, LLM APIs, Docker, and GitHub Actions for CI/CD.
 3. Add run state, logging, and bounded retries, then evaluate failure handling.
 4. Package with Docker and set up automated testing and deployment.
 
-## Phase 1 planning
+## Project documentation
 
 Architecture and implementation planning are documented in the [architecture](docs/ARCHITECTURE.md), [backlog](docs/PROJECT_BACKLOG.md), and [progress tracker](docs/PROGRESS_TRACKER.md). Runtime implementation begins after TicketTriage passes its completion gate.
 
@@ -130,3 +130,9 @@ The [evaluation report](evaluation/README.md) records the fixed 21-case scripted
 ## Deployment
 
 See the [deployment guide](docs/DEPLOYMENT.md) for a pinned Docker image, authenticated API smoke, and SQLite persistence across server recreation. The default Compose service uses the offline demo planner. The [passing hosted run](https://github.com/Mithileshan/AgentFlow/actions/runs/46117063127) verified the build, offline suite, authenticated API, and SQLite persistence after container recreation.
+
+## Results
+
+The offline CLI looked up two catalog prices, calculated two subtotals, and summed them to $16. The trace shows all five successful steps.
+
+![AgentFlow CLI showing five successful tool steps and a final total of 16 dollars](docs/images/agentflow-workflow-trace.png)
