@@ -2,9 +2,9 @@
 
 ## Project status
 
-**Under Development — Phase 0: Project Planning and Repository Initialization**
+**Phase 1 complete for portfolio use.**
 
-This repository contains the project plan. The architecture, features, and evaluation below describe future work.
+The CLI, durable API, permission checks, evaluation, and pinned container are verified.
 
 ## Project overview
 
@@ -129,4 +129,4 @@ The [evaluation report](evaluation/README.md) records the fixed 21-case scripted
 
 ## Deployment
 
-See the [deployment guide](docs/DEPLOYMENT.md) for a pinned Docker image, authenticated API smoke, and SQLite persistence across server recreation. The default Compose service uses the offline demo planner.
+See the [deployment guide](docs/DEPLOYMENT.md) for a pinned Docker image, authenticated API smoke, and SQLite persistence across server recreation. The default Compose service uses the offline demo planner. The [passing hosted run](https://github.com/Mithileshan/AgentFlow/actions/runs/46117063127) verified the build, offline suite, authenticated API, and SQLite persistence after container recreation.

@@ -33,3 +33,12 @@ The smoke rejects an unauthenticated request, submits and verifies the five-step
 ## Verification
 
 The local suite passed 28 tests, the scripted benchmark passed all 21 cases, and the API smoke preserved the authenticated result after native server recreation. Hosted verification builds the pinned image, runs the suite and benchmark without network access, then starts Compose and verifies the API, non-root execution, and persisted run. [GitHub Actions](https://github.com/Mithileshan/AgentFlow/actions)
+
+The hosted verification passed on the deployment checkpoint. [Run 46117063127](https://github.com/Mithileshan/AgentFlow/actions/runs/46117063127)
+
+## Engineering walkthrough
+
+- Explain why plan parsing precedes tool dispatch. The engine can reject unregistered tools and forward references before any step runs.
+- Explain what survives interruption. SQLite commits the plan, step outputs and events. The lease controls concurrent workers, and resuming starts after committed steps. A pending request whose plan was never committed must be submitted again.
+- Explain what an approval authorizes. It binds a single logical read to the owner, run, step and canonical arguments, and it expires. The optional connector uses a fixed destination and accepts a bounded list of values.
+- Debug with plan and event states first. A scripted benchmark isolates execution and policy behavior. Live provider results are limited smoke evidence and can vary with the provider. The local service is for single-host portfolio demonstrations, with no public TLS ingress or distributed worker deployment.

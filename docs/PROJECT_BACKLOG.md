@@ -180,9 +180,9 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - Files or modules: Dockerfile, .github/workflows/, pyproject.toml
 - Acceptance criteria: Container starts as non-root, uses documented settings and passes smoke checks.
 - Required tests: Image build plus container smoke and offline CI.
-- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
-- GitHub checkpoint: AF-05 checkpoint pending.
-- Current status: BACKLOG.
+- Completion evidence: Verified commands and evidence are in the deployment guide and progress tracker.
+- GitHub checkpoint: Deployment checkpoint c63d19b; hosted run 46117063127 passed.
+- Current status: DONE.
 - Subtask AF-05.01.01.01: Implement and review the change, run the required tests, and record gate evidence.
 
 ### AF-05.02 — Publish demo and engineering evidence
@@ -199,7 +199,7 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - Files or modules: README.md, docs/
 - Acceptance criteria: Instructions reproduce the evaluated workflow and claims reference evidence.
 - Required tests: Independent README walkthrough and full regression.
-- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
-- GitHub checkpoint: AF-05 checkpoint pending.
-- Current status: BACKLOG.
+- Completion evidence: Verified commands and evidence are in the deployment guide and progress tracker.
+- GitHub checkpoint: Deployment checkpoint c63d19b; hosted run 46117063127 passed.
+- Current status: DONE.
 - Subtask AF-05.02.01.01: Implement and review the change, run the required tests, and record gate evidence.
