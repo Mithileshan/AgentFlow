@@ -1,6 +1,6 @@
 # Project backlog
 
-Status: planned. Start only after TicketTriage passes its completion gate. A0 owns transitions from BACKLOG through READY, IN_PROGRESS, IN_REVIEW, TESTING and DONE. Use BLOCKED when a dependency prevents work. Checkpoints and evidence below are expected artifacts.
+TicketTriage passed its completion gate. AF-01 through AF-03 are complete and AF-04 has passed local testing. AF-05 is still gated by AF-04 review. A0 owns transitions from BACKLOG through READY, IN_PROGRESS, IN_REVIEW, TESTING and DONE. Use BLOCKED when a dependency prevents work. Checkpoints and evidence below are expected artifacts.
 
 Project hierarchy is AgentFlow → epic → story → task → subtask.
 
@@ -20,9 +20,9 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - Files or modules: contracts.py, planner.py
 - Acceptance criteria: Valid plans parse. Invalid plans fail before tool execution.
 - Required tests: Parser unit tests and model-adapter contract test.
-- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
-- GitHub checkpoint: AF-01 checkpoint pending.
-- Current status: BLOCKED.
+- Completion evidence: Validated strict parser coverage for schema errors, unregistered tools, cycles, reference types and step limits.
+- GitHub checkpoint: [02fa5f5](https://github.com/Mithileshan/AgentFlow/commit/02fa5f5).
+- Current status: DONE.
 - Subtask AF-01.01.01.01: Implement and review the change, run the required tests, and record gate evidence.
 
 ### AF-01.02 — Implement CLI, registry and sequential execution
@@ -39,9 +39,9 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - Files or modules: cli.py, runner.py, tools/
 - Acceptance criteria: A CLI request invokes multiple real tools and cites their outputs in a consolidated response.
 - Required tests: Deterministic CLI smoke test and separately configured live-provider run.
-- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
-- GitHub checkpoint: AF-01 checkpoint pending.
-- Current status: BACKLOG.
+- Completion evidence: Offline catalog demo totaled 16 dollars. Live Gemini CLI smoke totaled 12 dollars across all three local tools.
+- GitHub checkpoint: [02fa5f5](https://github.com/Mithileshan/AgentFlow/commit/02fa5f5).
+- Current status: DONE.
 - Subtask AF-01.02.01.01: Implement and review the change, run the required tests, and record gate evidence.
 
 ## AF-02 — Reliable orchestration
@@ -60,9 +60,9 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - Files or modules: state.py, runner.py
 - Acceptance criteria: Restart resumes completed steps without replay, retries terminate, and failed runs retain evidence.
 - Required tests: Crash/reopen integration test, timeout and budget tests.
-- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
-- GitHub checkpoint: AF-02 checkpoint pending.
-- Current status: BACKLOG.
+- Completion evidence: Reopened the SQLite journal after simulated worker loss. Committed steps were skipped and retries, replans and budget checks passed.
+- GitHub checkpoint: [171578f](https://github.com/Mithileshan/AgentFlow/commit/171578f).
+- Current status: DONE.
 - Subtask AF-02.01.01.01: Implement and review the change, run the required tests, and record gate evidence.
 
 ### AF-02.02 — Enforce approval and policy
@@ -79,9 +79,9 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - Files or modules: policy.py, contracts.py
 - Acceptance criteria: Denied calls never dispatch and an approval is consumed once.
 - Required tests: Approval binding, replay, and denied-dispatch tests.
-- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
-- GitHub checkpoint: AF-02 checkpoint pending.
-- Current status: BACKLOG.
+- Completion evidence: Verified owner binding, exact argument digest, expiry, denial and replay prevention. Approved retry consumed one logical authorization.
+- GitHub checkpoint: [171578f](https://github.com/Mithileshan/AgentFlow/commit/171578f).
+- Current status: DONE.
 - Subtask AF-02.02.01.01: Implement and review the change, run the required tests, and record gate evidence.
 
 ## AF-03 — Integrations and observability
@@ -100,9 +100,9 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - Files or modules: api.py, contracts.py
 - Acceptance criteria: Clients can read their own run and authorization scopes are enforced.
 - Required tests: HTTP success, validation and cross-principal denial tests.
-- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
-- GitHub checkpoint: AF-03 checkpoint pending.
-- Current status: BACKLOG.
+- Completion evidence: Authenticated HTTP submission and retrieval passed in loopback tests and a live Gemini smoke. Cross-owner read returned 404.
+- GitHub checkpoint: [171578f](https://github.com/Mithileshan/AgentFlow/commit/171578f).
+- Current status: DONE.
 - Subtask AF-03.01.01.01: Implement and review the change, run the required tests, and record gate evidence.
 
 ### AF-03.02 — Integrate approved connector and trace metrics
@@ -119,9 +119,9 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - Files or modules: tools/, state.py
 - Acceptance criteria: Connector results appear in run trace with duration and usage where available.
 - Required tests: Stubbed connector integration, redaction and usage tests.
-- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
-- GitHub checkpoint: AF-03 checkpoint pending.
-- Current status: BACKLOG.
+- Completion evidence: Approved Austria 2026 Nager.Date lookup returned 20 entries. Live Gemini API smoke recorded 661 tokens and 1,146.183 ms active duration.
+- GitHub checkpoint: [171578f](https://github.com/Mithileshan/AgentFlow/commit/171578f).
+- Current status: DONE.
 - Subtask AF-03.02.01.01: Implement and review the change, run the required tests, and record gate evidence.
 
 ## AF-04 — Evaluation and regression
@@ -140,9 +140,9 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - Files or modules: evaluation/, tests/
 - Acceptance criteria: One command yields metrics with denominators and run metadata.
 - Required tests: Metric unit tests and corpus smoke run.
-- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
-- GitHub checkpoint: AF-04 checkpoint pending.
-- Current status: BACKLOG.
+- Completion evidence: Versioned fixture passed 21/21 cases and reported the six rate metrics, p50/p95 latency and scripted token totals.
+- GitHub checkpoint: Reviewed AF-04 checkpoint pending.
+- Current status: DONE.
 - Subtask AF-04.01.01.01: Implement and review the change, run the required tests, and record gate evidence.
 
 ### AF-04.02 — Exercise misuse and failure recovery
@@ -159,9 +159,9 @@ Project hierarchy is AgentFlow → epic → story → task → subtask.
 - Files or modules: tests/
 - Acceptance criteria: No unauthorized calls execute and recoverable failures follow configured limits.
 - Required tests: Policy and recovery regression suite.
-- Completion evidence: Record commands, exit status and sanitized artifacts in the progress tracker.
-- GitHub checkpoint: AF-04 checkpoint pending.
-- Current status: BACKLOG.
+- Completion evidence: Explicit failure and misuse probes passed 10/10. Three recovery cases and all 28 unit and integration tests passed.
+- GitHub checkpoint: Reviewed AF-04 checkpoint pending.
+- Current status: DONE.
 - Subtask AF-04.02.01.01: Implement and review the change, run the required tests, and record gate evidence.
 
 ## AF-05 — Production readiness

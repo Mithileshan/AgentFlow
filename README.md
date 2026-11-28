@@ -122,3 +122,7 @@ After a worker stops, allow its 90-second lease to expire and POST to the run's 
 The optional Nager.Date connector reads the entry count and earliest date for supported country and year values. Enable it deliberately with `serve --provider gemini --allow-holidays`. When a run reaches the connector, the run owner reviews the arguments and POSTs `step_id`, `digest`, and `decision` to `/v1/runs/{run_id}/approvals`. The approval expires after five minutes and is consumed once for that logical read. Approved transient reads may retry within the same step. Tests exercise the connector over the real local API with a mocked Nager.Date response.
 
 The live connector smoke requested the 2026 Austria listing after owner approval. Nager.Date returned 20 entries with first date 2026-01-01. Before approval, the run was paused and its execution trace was empty.
+
+## AF-04 evaluation
+
+The [evaluation report](evaluation/README.md) records the fixed 21-case scripted suite, metric definitions, and separately verified live smoke results. The scripted benchmark passed all 21 cases and the full test suite passed 28 tests. The scripted tool-selection and recovery rates measure the runtime against labeled inputs.

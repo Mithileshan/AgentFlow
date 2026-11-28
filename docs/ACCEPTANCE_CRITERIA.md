@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Status: planned. No runtime acceptance results are recorded.
+AF-01 through AF-03 acceptance evidence is recorded. AF-04 has passed local evaluation and regression and awaits the reviewed checkpoint. AF-05 is planned.
 
 | Epic | Gate |
 |---|---|
